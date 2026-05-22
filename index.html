@@ -1,84 +1,319 @@
 <!DOCTYPE html>
-<html lang="en" data-is-home="false" data-is-mobile="false" data-supports-vr="false" data-supports-touch="false">
-
+<html lang="en">
 <head>
-  <title>Hello Crypto!</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <script src="/js/compat.js"></script>
-  <link rel="icon" sizes="192x192" href="assets/icon-192.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="apple-touch-icon" href="assets/icon-152.png">
-  <link rel="stylesheet" href="/css/index.css">
-  <link rel="stylesheet" href="/css/mobile.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hello Crypto — Blockchain Message dApp</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:      #0d0f14;
+      --surface: #13161f;
+      --border:  #1e2330;
+      --accent:  #7c6dfa;
+      --accent2: #4fd8b4;
+      --text:    #e8eaf0;
+      --muted:   #6b7080;
+      --error:   #f06a6a;
+      --success: #4fd8b4;
+      --radius:  12px;
+      --mono:    'Space Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--display);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      background-image:
+        linear-gradient(rgba(124,109,250,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,109,250,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header { text-align: center; margin-bottom: 8px; }
+    .header .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .card-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-label::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    #btn-connect {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--display);
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      letter-spacing: .02em;
+    }
+    #btn-connect:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); }
+    #btn-connect:disabled { opacity: .5; cursor: not-allowed; }
+
+    #wallet-section { display: none; }
+    .wallet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .wallet-label { color: var(--muted); font-size: .85rem; }
+    .wallet-addr {
+      font-family: var(--mono);
+      font-size: .85rem;
+      color: var(--accent2);
+      background: rgba(79,216,180,.08);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(79,216,180,.2);
+    }
+
+    .input-group { display: flex; flex-direction: column; gap: 10px; }
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--display);
+      font-size: .95rem;
+      resize: vertical;
+      min-height: 90px;
+      transition: border-color .2s;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: var(--radius);
+      font-family: var(--display);
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      border: none;
+      letter-spacing: .02em;
+    }
+    .btn:hover { opacity: .85; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent2);
+      border: 1px solid rgba(79,216,180,.35);
+    }
+    .btn-secondary:hover { background: rgba(79,216,180,.06); }
+
+    #message-display { display: none; }
+    .message-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: .9rem;
+      color: var(--accent2);
+      word-break: break-word;
+      line-height: 1.6;
+      min-height: 48px;
+    }
+    
+    /* NEW: History container styling */
+    .history-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: .85rem;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.6;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .history-box ol {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+    .history-box li {
+      margin-bottom: 8px;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-box li:last-child {
+      border-bottom: none;
+    }
+    
+    .message-hint {
+      font-size: .78rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 6px;
+    }
+
+    .status { display: none; padding: 12px 14px; border-radius: var(--radius); font-size: .85rem; font-family: var(--mono); line-height: 1.5; }
+    .status.info    { background: rgba(124,109,250,.1); border: 1px solid rgba(124,109,250,.3); color: #b8b0ff; }
+    .status.success { background: rgba(79,216,180,.1);  border: 1px solid rgba(79,216,180,.3);  color: var(--success); }
+    .status.error   { background: rgba(240,106,106,.1); border: 1px solid rgba(240,106,106,.3); color: var(--error); }
+
+    .footer {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .footer span { color: var(--accent); }
+  </style>
 </head>
+<body>
 
-<body data-page-layout="" data-page-type="examples">
-  <main id="main" class="main">
+<div class="app">
 
-    <aside class="sidebar">
-      <div class="sidebar__wrap">
-        <div class="sidebar__wrap__inner">
+  <div class="header">
+    <span class="tag">Ethereum · Solidity · Web3.js</span>
+    <h1>Hello Crypto</h1>
+    <p>Store and retrieve messages on the Ethereum blockchain using your MetaMask wallet.</p>
+  </div>
 
-          <div class="list examples-list">
-            <h2 class="page-title" id="page-title">Hello Crypto</h2>
-            <h3 class="page-content">The <a href='https://en.wikipedia.org/wiki/%22Hello,_World!%22_program'>"Hello World"</a>
-              of blockchain and cryptogames! Learn how to: (1) interact with the Ethereum blockchain in your app, (2) create your own ERC20 token, and (3) deploy it on the blockchain. Check out the <a href='https://github.com/polats/hello-crypto'>source code on Github.</a></h3>
+  <div id="status-msg" class="status"></div>
 
-          </div>
-
-          <a id='rainbutton' class="mobile-get-started get-started">
-            (ノ ˘_˘)ノ 。゜。ﾟ
-          </a>
-
-          <h3 class="metamask-prompt" id="metamask-prompt">
-            Your browser must have the Metamask extension installed.
-          </h3>
-
-          <!--
-          <h3 class="wallet-info" id="wallet-info">
-            Your ETH:
-          </h3>
-          -->
-          <h3 class="wallet-info" id="key">
-            Your ETH:
-          </h3>
-
-          <h3 class="wallet-info" id="ethbal">
-            Your ETH:
-          </h3>
-
-          <h3 class="wallet-info" id="simbal">
-            Your ETH:
-          </h3>
-
-
-          <h3 class="getting-started-info">
-            <a href='https://medium.com/cryptogamegroup/the-cryptogame-hello-world-make-it-rain-erc20-tokens-74454993ed49' >Read more about getting started here.</a>
-          </h3>
-
-          <div class="list examples-list blog-list">
-            <h2 class="page-subtitle">Made with ❤ by <a href="http://www.altitude-games.com">Altitude Games</a></h2>
-            <h3 class="page-content">Learn cryptogame development with us on <a href="https://medium.com/cryptogamegroup">Medium</a></h3>
-          </div>
-
-
-        </div>
+  <!-- STEP 1: Connect Wallet -->
+  <div class="card">
+    <div class="card-label">Step 1 — Connect wallet</div>
+    <button id="btn-connect">Connect MetaMask Wallet</button>
+    <div id="wallet-section">
+      <div class="wallet-row">
+        <span class="wallet-label">Connected address</span>
+        <span class="wallet-addr" id="wallet-address">—</span>
       </div>
-    </aside>
-    <div class="content content--examples">
-      <div class="content--body">
+    </div>
+  </div>
 
-        <iframe id="exampleIframe" class="example__iframe" width="100%" height="100%" allowfullscreen="yes" scrolling="no" allowvr="yes" src="make-it-rain.html"></iframe>
-
-        </div>
+  <!-- STEP 2: Write a Message -->
+  <div class="card">
+    <div class="card-label">Step 2 — Write a message to the blockchain</div>
+    <div class="input-group">
+      <textarea id="message-input" placeholder="Type your message here..."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-write">Save to Blockchain</button>
+        <button class="btn btn-secondary" id="btn-read">Read Current Message</button>
       </div>
-    </main>
+    </div>
+  </div>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-    <script src="js/web3.min.js"></script>
-    <script src="js/truffle-contract.min.js"></script>
-    <script src="js/app.js"></script>
+  <!-- Current Message Display -->
+  <div class="card" id="message-display">
+    <div class="card-label">Current message stored on blockchain</div>
+    <div class="message-box" id="stored-message">—</div>
+    <div class="message-hint">// retrieved from your smart contract via getMessage()</div>
+  </div>
+
+  <!-- NEW STEP 3: Read All Messages -->
+  <div class="card">
+    <div class="card-label">Step 3 — View message history</div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-read-all">📜 Read All Messages</button>
+      <button class="btn btn-secondary" id="btn-read-mine">👤 Read My Messages</button>
+    </div>
+    <div id="history-container" style="display: none; margin-top: 16px;">
+      <div class="history-box" id="all-messages">
+        No messages loaded yet.
+      </div>
+      <div class="message-hint">// all messages ever stored on this contract</div>
+    </div>
+    <div id="my-messages-container" style="display: none; margin-top: 16px;">
+      <div class="history-box" id="my-messages">
+        No messages loaded yet.
+      </div>
+      <div class="message-hint">// messages sent from your wallet</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Built with <span>Web3.js</span> · <span>Solidity</span> · <span>Truffle</span>
+  </div>
+
+</div>
+
+<script src="js/web3.min.js"></script>
+<script src="js/truffle-contract.min.js"></script>
+<script src="js/app.js"></script>
 
 </body>
 </html>

@@ -1,14 +1,15 @@
-var HDWalletProvider = require("truffle-hdwallet-provider");
-var mnemonic = "desert chest husband hedgehog kit galaxy opinion someone truly flag scorpion marble";
-
 module.exports = {
   networks: {
-    ropsten: {
-      provider: function() {
-        return new HDWalletProvider(mnemonic, "https://ropsten.infura.io/kHINF1xpjrbTrUgnr8Dk")
-      },
-      network_id: 3,
-      gas: 4600000
+    develop: {
+      host: "127.0.0.1",
+      port: 9545,
+      network_id: "*"
+    }
+  },
+
+  compilers: {
+    solc: {
+      version: "0.5.16"
     }
   }
 };

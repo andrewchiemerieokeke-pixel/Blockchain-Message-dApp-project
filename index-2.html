@@ -63,7 +63,7 @@
     // store the contract
     $.getJSON('build/contracts/SimpleToken.json', (data) => {
 
-      // Get the necessary contract artifact file and instantiate it with truffle-contract
+      
       var SimpleTokenArtifact = data
       simpleTokenContract = TruffleContract(SimpleTokenArtifact)
 
